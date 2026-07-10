@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.1.0 - 2026-07-10
+
+- Added native Windows dashboard and system-tray integration.
+- Added draggable always-on-top quota widget.
+- Added Claude Code, Codex, and Cursor quota providers.
+- Added sanitized cache, crash diagnostics, and launch-at-login control.
+- Added self-contained single-file Windows publishing.
+- Added Claude Desktop usage reading and Fable weekly quota.
+- Added a smaller floating widget with native Agent app icons and refresh button.
+- Added source installation script and GitHub Actions build artifact.
