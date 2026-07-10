@@ -1,5 +1,13 @@
 # AgentQuota for Windows
 
+<p align="center">
+  <img src="Assets/AgentQuota.png" width="128" alt="AgentQuota app icon" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/Belinda9427/AgentQuota/releases/latest"><strong>下载最新 Windows 版本</strong></a>
+</p>
+
 AgentQuota 是一个原生 Windows AI Agent 额度看板，用来集中查看本机已登录的
 Claude、Codex 和 Cursor **还剩多少使用额度**。
 
@@ -9,6 +17,23 @@ Claude、Codex 和 Cursor **还剩多少使用额度**。
 > AgentQuota 是受
 > [robinebers/openusage](https://github.com/robinebers/openusage) 启发的独立
 > Windows 实现，不是 OpenUsage、Anthropic、OpenAI 或 Cursor 的官方产品。
+
+## 下载
+
+打开 [Releases](https://github.com/Belinda9427/AgentQuota/releases/latest)，选择：
+
+- `AgentQuota-vX.Y.Z-win-x64.exe`：直接下载并运行；
+- `AgentQuota-vX.Y.Z-win-x64.zip`：便携压缩包；
+- `SHA256SUMS.txt`：用于校验下载文件是否完整、未被替换。
+
+校验示例：
+
+```powershell
+Get-FileHash .\AgentQuota-vX.Y.Z-win-x64.exe -Algorithm SHA256
+```
+
+当前发布文件尚未购买代码签名证书，Windows SmartScreen 可能显示“未知发布者”。
+请只从本仓库 Releases 下载，并在运行前核对 `SHA256SUMS.txt`。
 
 ## 能解决什么问题
 

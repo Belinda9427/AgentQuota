@@ -11,7 +11,12 @@
     <RootNamespace>AgentQuota.Windows</RootNamespace>
     <Version>0.1.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\Assets\AgentQuota.ico</ApplicationIcon>
     <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\Assets\AgentQuota.ico" Link="Assets\AgentQuota.ico" />
+  </ItemGroup>
 
 </Project>

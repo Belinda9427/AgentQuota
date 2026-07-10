@@ -31,6 +31,27 @@ public sealed class TrayIconService : IDisposable
 
     private static Icon CreateIcon()
     {
+        var executable = Environment.ProcessPath;
+        if (!string.IsNullOrWhiteSpace(executable) && File.Exists(executable))
+        {
+            try
+            {
+                using var embedded = Icon.ExtractAssociatedIcon(executable);
+                if (embedded is not null)
+                {
+                    return (Icon)embedded.Clone();
+                }
+            }
+            catch (ArgumentException)
+            {
+            }
+        }
+
+        return CreateFallbackIcon();
+    }
+
+    private static Icon CreateFallbackIcon()
+    {
         using var bitmap = new Bitmap(32, 32);
         using (var graphics = Graphics.FromImage(bitmap))
         {

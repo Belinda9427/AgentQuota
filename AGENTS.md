@@ -64,3 +64,11 @@ Before delivery:
 - Verify the application starts without a terminal window.
 - Verify tray, dashboard, widget drag, refresh, and exit on Windows.
 - Verify uninstall removes launch-at-login and app-owned files only.
+
+## Releases
+
+- Public binaries are published only from `v*` Git tags through GitHub Actions.
+- Every release must include a direct Windows EXE, a portable ZIP, and
+  `SHA256SUMS.txt`.
+- Release notes and the README must state when binaries are not code-signed.
+- Never commit release binaries or build artifacts to Git.

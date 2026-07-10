@@ -10,3 +10,5 @@
 - Added Claude Desktop usage reading and Fable weekly quota.
 - Added a smaller floating widget with native Agent app icons and refresh button.
 - Added source installation script and GitHub Actions build artifact.
+- Added a dedicated AgentQuota app icon for the EXE, window, tray, and shortcut.
+- Added tag-driven GitHub Releases with EXE, portable ZIP, and SHA-256 hashes.

@@ -48,8 +48,12 @@ Start-Sleep -Milliseconds 500
 Copy-Item -LiteralPath $artifact -Destination $installPath -Force
 
 $shell = New-Object -ComObject WScript.Shell
+if (Test-Path -LiteralPath $desktopShortcut) {
+    Remove-Item -LiteralPath $desktopShortcut -Force
+}
 $shortcut = $shell.CreateShortcut($desktopShortcut)
 $shortcut.TargetPath = $installPath
+$shortcut.IconLocation = "$installPath,0"
 $shortcut.WorkingDirectory = $installDirectory
 $shortcut.Description = 'AgentQuota for Windows'
 $shortcut.Save()

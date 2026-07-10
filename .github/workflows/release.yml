@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build and test
+        shell: pwsh
+        run: .\script\build.ps1
+
+      - name: Package release files
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $releaseDirectory = Join-Path $PWD "artifacts\release"
+          $packageDirectory = Join-Path $releaseDirectory "AgentQuota-$tag-win-x64"
+          New-Item -ItemType Directory -Path $packageDirectory -Force | Out-Null
+
+          $publishedExe = Join-Path $PWD "artifacts\AgentQuota-win-x64\AgentQuota.exe"
+          $releaseExe = Join-Path $releaseDirectory "AgentQuota-$tag-win-x64.exe"
+          Copy-Item -LiteralPath $publishedExe -Destination $releaseExe
+          Copy-Item -LiteralPath $publishedExe -Destination (Join-Path $packageDirectory "AgentQuota.exe")
+          Copy-Item -LiteralPath "README.md" -Destination $packageDirectory
+          Copy-Item -LiteralPath "LICENSE" -Destination $packageDirectory
+          Copy-Item -LiteralPath "THIRD_PARTY_NOTICES.md" -Destination $packageDirectory
+
+          $zip = Join-Path $releaseDirectory "AgentQuota-$tag-win-x64.zip"
+          Compress-Archive -Path (Join-Path $packageDirectory "*") -DestinationPath $zip -CompressionLevel Optimal
+
+          $checksumFile = Join-Path $releaseDirectory "SHA256SUMS.txt"
+          @($releaseExe, $zip) | ForEach-Object {
+            $hash = Get-FileHash -Algorithm SHA256 -LiteralPath $_
+            "$($hash.Hash.ToLowerInvariant())  $([IO.Path]::GetFileName($_))"
+          } | Set-Content -LiteralPath $checksumFile -Encoding utf8
+
+          @"
+          AgentQuota $tag for Windows x64
+
+          - Direct EXE: download and run AgentQuota-$tag-win-x64.exe
+          - Portable ZIP: contains AgentQuota.exe, README, license, and notices
+          - SHA256SUMS.txt: integrity hashes for both downloads
+
+          This build is not code-signed. Windows SmartScreen may display an unknown-publisher warning.
+          Download only from this repository and verify the SHA-256 value before running.
+          "@ | Set-Content -LiteralPath (Join-Path $releaseDirectory "RELEASE_NOTES.md") -Encoding utf8
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          gh release create $tag `
+            "artifacts/release/AgentQuota-$tag-win-x64.exe" `
+            "artifacts/release/AgentQuota-$tag-win-x64.zip" `
+            "artifacts/release/SHA256SUMS.txt" `
+            --verify-tag `
+            --title "AgentQuota $tag" `
+            --notes-file "artifacts/release/RELEASE_NOTES.md"
