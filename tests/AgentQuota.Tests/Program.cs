@@ -50,6 +50,31 @@ Assert(history?.FiveHourUsed == 3d && history.WeeklyUsed == 12d,
 Assert(ClaudeDesktopUsageReader.ParseHistory(historyJson, now.AddHours(1)) is null,
     "Stale Claude Desktop history must not replace live quota.");
 
+var desktopLabels = new[]
+{
+    "Your usage limits · Team",
+    "5-hour limit", "Resets in 3 hr 29 min", "10%",
+    "Weekly · all models", "Resets Tue 4:59 AM", "2%",
+    "Weekly · Fable", "Resets Tue 4:59 AM", "3%",
+    "Usage credits", "$116.11 spent"
+};
+var desktopUsage = ClaudeDesktopUsageReader.ParseUsageLabels(desktopLabels, now);
+Assert(desktopUsage?.FiveHourUsed == 10d && desktopUsage.WeeklyUsed == 2d &&
+       desktopUsage.FableWeeklyUsed == 3d,
+    "Claude Desktop usage popover labels were not parsed.");
+
+var combinedDesktopLabels = new[]
+{
+    "Your usage limits · Team",
+    "5-hour limit", "Resets in 3 hr 39 min 10%",
+    "Weekly - all models", "Resets Tue 4:59 AM 2%",
+    "Weekly · Fable", "Resets Tue 4:59 AM 3%"
+};
+var combinedDesktopUsage = ClaudeDesktopUsageReader.ParseUsageLabels(combinedDesktopLabels, now);
+Assert(combinedDesktopUsage?.FiveHourUsed == 10d && combinedDesktopUsage.WeeklyUsed == 2d &&
+       combinedDesktopUsage.FableWeeklyUsed == 3d && combinedDesktopUsage.IsComplete,
+    "Claude Desktop combined usage labels were not parsed.");
+
 Assert(new QuotaMetricViewModel(new QuotaMetric("claude.session", "5 小时", 0)).CompactLabel == "5H",
     "Session compact label must remain short.");
 Assert(new QuotaMetricViewModel(new QuotaMetric("claude.weekly", "周额度", 0)).CompactLabel == "7D",

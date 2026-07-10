@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Improved Claude Desktop Usage-page parsing for combined labels and separate popover windows.
+- Marked incomplete Claude quota reads as partial instead of presenting them as a successful refresh.
+- Limited stale quota fallback to 15 minutes and documented the Windows Claude visibility limitation.
+
 ## 0.1.0 - 2026-07-10
 
 - Added native Windows dashboard and system-tray integration.

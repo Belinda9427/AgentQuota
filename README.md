@@ -81,9 +81,16 @@ Agent 还能继续使用。AgentQuota 将它们统一成“剩余百分比”展
 - 已安装并登录需要监控的 Claude、Codex 或 Cursor；
 - 从源码构建时需要 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)。
 
-Claude Desktop 的实时额度采用只读方式读取当前 Usage 页的进度条。首次接入或
-需要强制更新时，可打开 `Claude > Settings > Usage`，再点击 AgentQuota 的刷新
-按钮。关闭 Usage 页后会保留最近一次有效值，不会用 `N/A` 覆盖。
+Claude Desktop 的实时额度采用只读方式读取 Usage 页的无障碍文本。Windows 版
+Claude 在窗口隐藏或最小化、Usage 页未显示时，通常只会稳定暴露当前 5 小时用量，
+周额度和 Fable 周额度可能显示为 `N/A`。要读取完整额度，请打开
+`Claude > Settings > Usage`，保持页面可见，再点击 AgentQuota 的刷新按钮；此过程
+不需要重新登录或授权 Claude 账号。
+
+AgentQuota 不读取 Claude Desktop 的 Cookie 或内部会话存储。读取失败时，最近一次
+有效额度最多缓存 15 分钟并明确标记为缓存数据；缓存过期后显示 `N/A`，不会把旧值
+伪装成实时额度。Claude Code OAuth 是独立的备用来源，仅在本机已有有效凭据时使用，
+AgentQuota 不会启动 `claude auth login`。
 
 ## 构建与安装
 

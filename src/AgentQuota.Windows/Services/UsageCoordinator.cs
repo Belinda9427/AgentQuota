@@ -7,6 +7,7 @@ namespace AgentQuota.Windows.Services;
 public sealed class UsageCoordinator : IDisposable
 {
     private static readonly JsonSerializerOptions CacheOptions = new() { WriteIndented = false };
+    private static readonly TimeSpan MaximumErrorCacheAge = TimeSpan.FromMinutes(15);
     private readonly IReadOnlyList<IUsageProvider> _providers;
     private readonly string _cachePath;
     private readonly SemaphoreSlim _refreshLock = new(1, 1);
@@ -78,7 +79,8 @@ public sealed class UsageCoordinator : IDisposable
         }
 
         var prior = _snapshots.FirstOrDefault(snapshot => snapshot.Id == current.Id);
-        return prior?.Metrics.Any(metric => metric.UsedPercent is not null) == true
+        return prior?.Metrics.Any(metric => metric.UsedPercent is not null) == true &&
+               DateTimeOffset.Now - prior.UpdatedAt <= MaximumErrorCacheAge
             ? prior with { Error = current.Error, IsCached = true }
             : current;
     }

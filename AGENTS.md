@@ -24,8 +24,11 @@ as the Windows product identity.
   authorization headers.
 - Never import browser cookies or inspect browser profiles.
 - Claude Desktop quota may be read from its non-secret local usage history or
-  from visible read-only Windows accessibility values. Do not automate the
-  Claude UI, inspect its session store, or read its cookies.
+  from Windows accessibility values. A refresh may invoke only the existing
+  Claude `Usage` button on an already running, accessible window, read the
+  resulting quota labels, and restore the prior popover state. Never launch,
+  activate, restore, type into, or otherwise navigate Claude; never touch login
+  controls, inspect its session store, or read its cookies.
 - Provider requests may only target the provider's documented first-party API.
 - Bind local HTTP endpoints only to `127.0.0.1`; default to no HTTP server.
 - Store settings locally under `%LOCALAPPDATA%\AgentQuotaWindows`.

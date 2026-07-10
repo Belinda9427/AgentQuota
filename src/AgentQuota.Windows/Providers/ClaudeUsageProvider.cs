@@ -34,7 +34,7 @@ public sealed class ClaudeUsageProvider : IUsageProvider, IDisposable
 
         if (!File.Exists(path))
         {
-            return FromHistoryOrUnavailable("打开 Claude 设置 > Usage 后刷新，或运行 claude auth login");
+            return FromHistoryOrUnavailable("未能从 Claude Desktop 读取实时额度；未触发登录");
         }
 
         try
@@ -49,7 +49,20 @@ public sealed class ClaudeUsageProvider : IUsageProvider, IDisposable
             var accessToken = JsonValue.String(oauth, "accessToken", "access_token");
             if (string.IsNullOrEmpty(accessToken))
             {
-                return FromHistoryOrUnavailable("Claude 尚未完成登录");
+                return FromHistoryOrUnavailable("Claude Code 凭据不可用；未触发登录");
+            }
+
+
+            var expiresAt = JsonValue.Number(oauth, "expiresAt", "expires_at");
+            if (expiresAt is not null)
+            {
+                var expiresAtMilliseconds = expiresAt.Value < 10_000_000_000d
+                    ? expiresAt.Value * 1000d
+                    : expiresAt.Value;
+                if (expiresAtMilliseconds <= DateTimeOffset.Now.ToUnixTimeMilliseconds())
+                {
+                    return FromHistoryOrUnavailable("Claude Code 凭据已过期；本软件未触发重新登录");
+                }
             }
 
             var plan = FormatPlan(JsonValue.String(oauth, "subscriptionType", "subscription_type"),
@@ -64,7 +77,7 @@ public sealed class ClaudeUsageProvider : IUsageProvider, IDisposable
             using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             if (response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden)
             {
-                return FromHistoryOrUnavailable("终端登录已失效；打开 Claude 设置 > Usage 后刷新");
+                return FromHistoryOrUnavailable("Claude Code 凭据已失效；本软件未触发重新登录");
             }
 
             if ((int)response.StatusCode == 429)
@@ -155,7 +168,9 @@ public sealed class ClaudeUsageProvider : IUsageProvider, IDisposable
             new QuotaMetric(MetricDefinitions[0].Id, MetricDefinitions[0].Label, usage.FiveHourUsed),
             new QuotaMetric(MetricDefinitions[1].Id, MetricDefinitions[1].Label, usage.WeeklyUsed),
             new QuotaMetric(MetricDefinitions[2].Id, MetricDefinitions[2].Label, usage.FableWeeklyUsed)
-        ], usage.UpdatedAt, IsCached: usage.IsCached);
+        ], usage.UpdatedAt,
+        usage.IsComplete ? null : "Claude Desktop 只返回了部分额度；不会用消费金额代替剩余额度",
+        usage.IsCached);
 
     private static ProviderSnapshot FromHistoryOrUnavailable(string error)
     {
