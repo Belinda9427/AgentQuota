@@ -156,6 +156,11 @@ tests/AgentQuota.Tests/   轻量测试程序
 script/                   构建与安装脚本
 ```
 
+## 更多工具
+
+AgentQuota 收录在 [ai-toolbox](https://github.com/Belinda9427/ai-toolbox)：Claude / AI Agent
+日常用到的小工具合集，每个工具都附 agent 可直接执行的安装说明。
+
 ## License
 
 本项目使用 [MIT License](LICENSE)。OpenUsage 的 MIT 许可与归属信息单独保留在
